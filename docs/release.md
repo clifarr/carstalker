@@ -64,6 +64,13 @@ gh workflow enable "Release APK" --repo clifarr/carstalker
 
 4. Announce the release.
 
+## F-Droid
+
+The build recipe and the submission checklist live in [fdroid/](../fdroid). The metadata is a
+copy of the file that goes into the [fdroiddata](https://gitlab.com/fdroid/fdroiddata)
+repository; keep the `Builds` entry, `CurrentVersion` and `CurrentVersionCode` in step with each
+tag. F-Droid signs its own build, so its APK cannot be installed over the GitHub APK.
+
 ## Play Store later
 
 - Upload `app/build/outputs/bundle/release/app-release.aab` to Play Console.

@@ -3,6 +3,70 @@
 All notable changes to CarStalker are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [0.6.0] - 2026-12-12
+
+Version code 109. Background recording guidance that reports only what Android can verify, the
+per-manufacturer battery steps, battery-saver detection, a full-screen connecting scrim, a live
+adapter-voltage reading with the ignition off and a fix for the System appearance setting.
+
+### Added
+
+- **Manufacturer-aware background guidance.** The OEM classifier covers Xiaomi/Redmi/POCO,
+  Samsung, Pixel, OPPO, OnePlus, Realme, Vivo/iQOO, Huawei, Honor, Motorola/Lenovo, Nothing, Sony,
+  ASUS, HMD/Nokia, Tecno/Infinix/itel, ZTE/Nubia and TCL/Fairphone, with specific brands matched
+  before parent families. Samsung's documented Never sleeping apps screen is offered through its
+  official action; Xiaomi's tested battery and autostart screens are preserved. Every other family
+  uses Android's app info, with a battery-list and general-Settings fallback that is reported to
+  the user when the preferred page cannot be opened.
+- **Verifiable background status in Settings.** Foreground service state, standard Android
+  battery exemption, background restriction, notification permission, system battery saver and
+  newest-sample age are shown separately. Proprietary OEM controls are described in text and never
+  displayed as on or off, because Android exposes no API for them.
+- **System battery saver is checked like a tracker does.** Both Strava and MapMyRide detect
+  `PowerManager.isPowerSaveMode` and warn when it is on; MapMyRide additionally offers an "Open
+  Settings" action. CarStalker now shows battery saver state in Settings and, after a measured
+  pause, a green tick when it is off or an explanation plus a button to the system battery saver
+  screen when it is on. This is a documented Android signal, unlike manufacturer switches.
+- **Recording reliability test guidance.** Settings explains how to start a recording, lock the
+  screen and check the measured newest-sample age and pause card afterwards.
+- **Wi-Fi lock only for network adapters.** The foreground service takes a Wi-Fi lock only for a
+  TCP/Wi-Fi session, not for Bluetooth, USB or demo recordings.
+
+### Changed
+
+- **Background guidance is problem-driven only.** The proactive "Keep recording in the background"
+  card is gone. Guidance appears on the dashboard only after a measured sampling pause, and the
+  card lists the current phone's manufacturer steps with shortcuts to the closest settings screen.
+  The steps carry no tick state: Android cannot read those proprietary switches, so the app never
+  claims one is done or still outstanding.
+- **"Battery optimization is on" is no longer presented as a fault.** The standard exemption is
+  optional; the foreground service is the primary protection, and the wording says so.
+
+### Fixed
+
+- **The connecting scrim covers the whole screen.** While the app connects to an adapter, the dim
+  and the blocking modal now sit above the tab bar and the navigation-bar inset instead of
+  stopping at the content edge, so the bar no longer stays bright and tappable during a
+  connection attempt.
+- **Battery voltage stays live after the ignition is switched off.** Adapter voltage is measured
+  by the dongle (`ATRV`), not the ECU, so its detail view no longer shows "Vehicle offline" or
+  dims the gauge when the engine stops answering. A disconnected adapter or an old sample still
+  marks it not live.
+- **System appearance now works after Dark or Light.** Choosing System clears the per-app night
+  mode that the previous forced choice persisted, so the app follows the phone instead of keeping
+  the old appearance. Switching between Dark and System while the system is also dark no longer
+  leaves the stored override in place.
+- **Xiaomi battery settings open the per-app battery screen again.** HyperOS 3 removed the
+  exported `HiddenAppsConfigActivity`, so the previous button fell back to App info. The app now
+  tries the MIUI action (`miui.intent.action.HIDDEN_APPS_CONFIG_ACTIVITY`) first, then the old
+  component, then HyperOS 3's exported `PowerDetailActivity` — the screen behind App info → Power
+  with the "No restrictions" choices — then the battery list, and only then Android's App info.
+  Autostart tries `miui.intent.action.OP_AUTO_START` before the security-center component, and
+  Samsung retries its documented action without a package restriction.
+- **Background cards no longer break button labels.** The dashboard hint and sampling-pause cards
+  use a wrapping action row, so "Not now" and long OEM button labels move to the next line as
+  whole buttons instead of splitting into "Not / no / w" on narrow screens.
+
 ## [0.5.1] - 2026-11-26
 
 Version code 108. A combined release, since 0.5.1 was never published: recording integrity

@@ -30,8 +30,14 @@ import com.carstalker.app.data.recommendedDashboardPids
 import com.carstalker.app.data.replacedDashboardPids
 import com.carstalker.app.data.toggledDashboardPids
 import com.carstalker.app.di.AppGraph
+import com.carstalker.app.service.BackgroundHealthStatus
+import com.carstalker.app.service.BackgroundOemGuide
 import com.carstalker.app.service.BackgroundRecordingPolicy
+import com.carstalker.app.service.BatterySettingsNavigator
 import com.carstalker.app.service.ConnectionState
+import com.carstalker.app.service.OemBackgroundGuides
+import com.carstalker.app.service.RecordingService
+import com.carstalker.app.service.SettingsDestination
 import com.carstalker.app.transport.ble.BleTransport
 import com.carstalker.app.transport.ble.DiscoveredDevice
 import com.carstalker.app.transport.classic.ClassicDevice
@@ -65,9 +71,12 @@ import com.carstalker.core.obd.PedalChannelCheck
 import com.carstalker.core.obd.PedalChannelResult
 import com.carstalker.core.obd.PidCatalog
 import com.carstalker.core.obd.UnitSystem
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -108,14 +117,38 @@ class CarStalkerViewModel(private val graph: AppGraph) : ViewModel() {
     val recordingStall = graph.session.recordingStall
 
     /**
-     * Whether Android is allowed to freeze the app to save power. Recording in the background is
-     * only reliable when this is true; the dashboard and Settings offer a way to change it.
+     * What Android can verify about background recording. Proprietary OEM switches are never
+     * reported as on or off; the OEM guide explains them in text instead.
      */
-    private val _batteryOptimizationExempt = MutableStateFlow(
-        BackgroundRecordingPolicy.isIgnoringBatteryOptimizations(graph.appContext),
-    )
-    val batteryOptimizationExempt: StateFlow<Boolean> = _batteryOptimizationExempt.asStateFlow()
-    val xiaomiDevice: Boolean = BackgroundRecordingPolicy.isXiaomiDevice()
+    private val healthRefresh = MutableStateFlow(0L)
+
+    private fun readBackgroundHealth(): BackgroundHealthStatus =
+        BackgroundRecordingPolicy.healthStatus(context, graph.session)
+
+    private fun healthTicker(): Flow<Unit> = flow {
+        while (true) {
+            delay(5_000)
+            emit(Unit)
+        }
+    }
+
+    val backgroundHealth: StateFlow<BackgroundHealthStatus> = combine(
+        graph.session.recordingState,
+        graph.session.recordingStall,
+        healthRefresh,
+        healthTicker(),
+        // Service promotion happens moments after start; include it so the UI does not report
+        // "Not protected" while the foreground service is still being created.
+        RecordingService.isRunning,
+    ) { _, _, _, _, _ -> readBackgroundHealth() }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            readBackgroundHealth(),
+        )
+
+    val backgroundGuide: BackgroundOemGuide
+        get() = OemBackgroundGuides.forFamily(backgroundHealth.value.oemFamily)
     val bleDevices: StateFlow<List<DiscoveredDevice>> = graph.bleScanner.devices
     val bleScanning: StateFlow<Boolean> = graph.bleScanner.scanning
     val classicDevices: StateFlow<List<ClassicDevice>> = graph.classicScanner.devices
@@ -803,21 +836,21 @@ class CarStalkerViewModel(private val graph: AppGraph) : ViewModel() {
 
     fun clearRecordingStall() = graph.session.clearRecordingStall()
 
-    /** Re-reads the battery exemption after the user returns from the system settings. */
+    /** Re-reads the battery exemption and notification state after returning from Settings. */
     fun refreshBackgroundPolicy() {
-        _batteryOptimizationExempt.value =
-            BackgroundRecordingPolicy.isIgnoringBatteryOptimizations(graph.appContext)
+        healthRefresh.update { it + 1 }
     }
 
-    fun openAppBatterySettings() {
-        if (!BackgroundRecordingPolicy.openAppBatterySettings(context)) {
-            viewModelScope.launch { _messages.emit("No battery settings screen accepted that request") }
-        }
-    }
-
-    fun openAutostartSettings() {
-        if (!BackgroundRecordingPolicy.openAutostartSettings(context)) {
-            viewModelScope.launch { _messages.emit("This phone has no separate autostart setting") }
+    /** Opens one manufacturer settings destination, explaining any fallback. */
+    /**
+     * Opens a manufacturer settings screen. Android cannot read the resulting switches, so this
+     * is a shortcut only; nothing is recorded as done.
+     */
+    fun openBackgroundSettings(destination: SettingsDestination) {
+        val guide = backgroundGuide
+        val result = BatterySettingsNavigator.open(context, destination)
+        BatterySettingsNavigator.fallbackMessage(result, destination, guide.title)?.let { message ->
+            viewModelScope.launch { _messages.emit(message) }
         }
     }
 
@@ -1189,11 +1222,25 @@ class CarStalkerViewModel(private val graph: AppGraph) : ViewModel() {
                     appendLine(
                         "Last recording: " + if (lastLog != null) {
                             "${lastLog.meta.id} · ${lastLog.meta.rows} rows · ${lastLog.meta.columns.size} channels · " +
-                                "${lastLog.durationMs / 1000} s · ${if (lastLog.incomplete) "interrupted" else "closed"}"
+                                "${lastLog.durationMs / 1000} s · ${if (lastLog.incomplete) "interrupted" else "closed"} · " +
+                                "stalls ${lastLog.meta.stallCount}, longest ${lastLog.meta.longestStallMs / 1000} s"
                         } else {
                             "none"
                         },
                     )
+                    // Background facts the app can actually verify. OEM-specific switches are
+                    // deliberately absent: Android exposes no API to read them.
+                    val health = readBackgroundHealth()
+                    appendLine("OEM family: ${health.oemFamily}")
+                    appendLine("Brand: ${health.brand.ifBlank { "unknown" }}")
+                    appendLine(
+                        "Background: service=${if (health.recordingServiceActive) "active" else "inactive"}, " +
+                            "batteryExempt=${health.androidBatteryExempt ?: "unknown"}, " +
+                            "backgroundRestricted=${health.androidBackgroundRestricted ?: "unknown"}, " +
+                            "notifications=${health.notificationsAllowed ?: "unknown"}, " +
+                            "powerSaver=${health.powerSaveMode ?: "unknown"}",
+                    )
+                    appendLine("OEM-specific battery settings: not verifiable by Android")
                     appendLine("Vehicle identity: not included")
                     appendLine("Location: not included")
                     appendLine("Generated: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(java.util.Date())}")

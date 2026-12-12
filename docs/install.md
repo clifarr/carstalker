@@ -39,7 +39,7 @@ CarStalker is distributed as a signed APK from GitHub Releases. It is not on Goo
 
 - Download the new APK from the latest release and install it over the old one. The signing key is the same, so settings and recordings are kept.
 - **Automatic updates:** add <https://github.com/clifarr/carstalker> to [Obtainium](https://github.com/ImranR98/Obtainium). Obtainium checks GitHub Releases and offers updates.
-- **F-Droid:** an IzzyOnDroid listing may follow. F-Droid itself requires reproducible builds and a review.
+- **F-Droid:** the build recipe is prepared in [fdroid/](../fdroid) and submitted to F-Droid for review. F-Droid signs its own build, so moving between the GitHub APK and an F-Droid build requires uninstalling first; back up any recordings you want to keep.
 
 ## Troubleshooting
 
@@ -71,6 +71,10 @@ CarStalker is distributed as a signed APK from GitHub Releases. It is not on Goo
 - **Recording stops or will not start** — a recording write failure is reported on the dashboard and
   in a notification; the partial file is kept in Recordings. If Android stops the background
   service, keep the app open or allow notifications so the recording status stays visible.
+  **Settings → Recording in the background** shows the verified service and notification state and
+  the manufacturer's guidance for this phone; see
+  [background recording across phone brands](background-recording.md) for the per-manufacturer
+  table.
 
 ### What the labels mean
 

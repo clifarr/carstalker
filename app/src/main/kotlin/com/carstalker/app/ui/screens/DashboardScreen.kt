@@ -37,6 +37,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Stop
@@ -60,7 +61,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -95,6 +95,8 @@ import com.carstalker.app.data.CustomPid
 import com.carstalker.app.data.DashboardParams
 import com.carstalker.app.data.toPid
 import com.carstalker.app.service.ConnectionState
+import com.carstalker.app.service.OemBackgroundGuides
+import com.carstalker.app.service.SettingsDestination
 import com.carstalker.app.service.freshnessAt
 import com.carstalker.app.ui.CarStalkerViewModel
 import com.carstalker.app.ui.components.FollowAppThemeInDialogWindow
@@ -110,9 +112,11 @@ import com.carstalker.app.data.LiveKeys
 import com.carstalker.app.data.PedalCalibration
 import com.carstalker.app.data.dashboardParam
 import com.carstalker.app.data.hasPedalCalibration
+import com.carstalker.app.data.isDetailSampleLive
 import com.carstalker.app.data.isSampleStale
 import com.carstalker.app.data.otherSupportedPids
 import com.carstalker.app.ui.components.ActionRow
+import com.carstalker.app.ui.components.BackgroundSteps
 import com.carstalker.app.ui.components.formatValue
 import com.carstalker.app.ui.theme.Amber
 import com.carstalker.app.ui.theme.Ember
@@ -146,12 +150,12 @@ fun DashboardScreen(
     val recording by viewModel.recording.collectAsStateWithLifecycle()
     val recordingIssue by viewModel.recordingIssue.collectAsStateWithLifecycle()
     val recordingStall by viewModel.recordingStall.collectAsStateWithLifecycle()
-    val batteryExempt by viewModel.batteryOptimizationExempt.collectAsStateWithLifecycle()
+    val health by viewModel.backgroundHealth.collectAsStateWithLifecycle()
     val stalker = LocalStalkerColors.current
+    val backgroundGuide = OemBackgroundGuides.forFamily(health.oemFamily)
 
     var detailPid by remember { mutableStateOf<Pid?>(null) }
     var showDashboards by remember { mutableStateOf(false) }
-    var batteryHintDismissed by rememberSaveable { mutableStateOf(false) }
     val dashboard = settings.activeDashboard
     val vehicleName = settings.vehicleProfiles[settings.profileVehicleKey]
         ?.nickname
@@ -398,94 +402,81 @@ fun DashboardScreen(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         if (stall.count > 1) {
-                            "Android stopped CarStalker ${stall.count} times while it was in the " +
+                            "Android paused CarStalker ${stall.count} times while it was in the " +
                                 "background (${stallDuration(stall.totalMs)} in total), so those " +
-                                "samples are missing from this recording. Set battery saver to " +
-                                "No restrictions to prevent it."
+                                "samples are missing from this recording. ${backgroundGuide.summary}"
                         } else {
-                            "Android stopped CarStalker while it was in the background, so no " +
+                            "Android paused CarStalker while it was in the background, so no " +
                                 "samples were written for ${stallDuration(stall.longestMs)}. " +
-                                "Set battery saver to No restrictions to prevent it."
+                                backgroundGuide.summary
                         },
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    Row {
-                        TextButton(
-                            onClick = viewModel::openAppBatterySettings,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) {
+                    Spacer(Modifier.height(6.dp))
+                    // A verified Android signal: system battery saver can defer background work.
+                    // When off it earns a green tick like a completed checklist step.
+                    when (health.powerSaveMode) {
+                        true -> {
                             Text(
-                                "Battery settings",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = stalker.accent,
+                                "Battery saver is on. It can delay background work; turn it off " +
+                                    "and try again.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = stalker.warning,
                             )
-                        }
-                        Spacer(Modifier.width(16.dp))
-                        TextButton(
-                            onClick = viewModel::clearRecordingStall,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) {
-                            Text("Dismiss", style = MaterialTheme.typography.labelMedium, color = stalker.accent)
-                        }
-                    }
-                }
-            }
-        }
-
-        if (recording && !batteryExempt && !batteryHintDismissed) {
-            Spacer(Modifier.height(10.dp))
-            StalkerCard(accent = stalker.accent) {
-                Column {
-                    Text(
-                        "Keep recording in the background",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (viewModel.xiaomiDevice) {
-                            "Xiaomi and HyperOS freeze apps that are not exempt from battery " +
-                                "saving once the screen is off. Set Battery saver to " +
-                                "No restrictions and allow Autostart, or samples stop while the " +
-                                "app is in the background."
-                        } else {
-                            "Android can freeze CarStalker in the background to save power, " +
-                                "which leaves gaps in the recording. Allow the app to run " +
-                                "without battery restrictions."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                    Row {
-                        TextButton(
-                            onClick = viewModel::openAppBatterySettings,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) {
-                            Text(
-                                "Battery settings",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = stalker.accent,
-                            )
-                        }
-                        if (viewModel.xiaomiDevice) {
-                            Spacer(Modifier.width(16.dp))
                             TextButton(
-                                onClick = viewModel::openAutostartSettings,
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                                onClick = {
+                                    viewModel.openBackgroundSettings(
+                                        SettingsDestination.ANDROID_BATTERY_SAVER,
+                                    )
+                                },
+                                contentPadding =
+                                    androidx.compose.foundation.layout.PaddingValues(0.dp),
                             ) {
                                 Text(
-                                    "Autostart",
+                                    "Open battery saver settings",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = stalker.accent,
+                                    maxLines = 1,
                                 )
                             }
                         }
-                        Spacer(Modifier.width(16.dp))
-                        TextButton(
-                            onClick = { batteryHintDismissed = true },
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) {
-                            Text("Not now", style = MaterialTheme.typography.labelMedium, color = stalker.muted)
+
+                        false -> {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = stalker.success,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    "Battery saver is off",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = stalker.muted,
+                                )
+                            }
                         }
+
+                        null -> Unit
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    // Steps are reference guidance only. Android cannot read these proprietary
+                    // switches, so there is nothing honest to show as done or outstanding.
+                    BackgroundSteps(
+                        guide = backgroundGuide,
+                        onAction = viewModel::openBackgroundSettings,
+                    )
+                    TextButton(
+                        onClick = viewModel::clearRecordingStall,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    ) {
+                        Text(
+                            "Dismiss",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = stalker.accent,
+                            maxLines = 1,
+                        )
                     }
                 }
             }
@@ -1167,9 +1158,23 @@ private fun PidDetailSheet(
         }
     }
     val pidStale = isSampleStale(lastUpdatedAt, now)
-    val effectiveOk = statusOk && !pidStale
+    // The adapter answers ATRV after the ignition is switched off, so its own voltage stays
+    // live while every ECU value has gone stale.
+    val adapterMeasurement = pid.id == LiveKeys.ADAPTER_VOLTAGE
+    val effectiveOk = lastUpdatedAt > 0 && isDetailSampleLive(
+        pidId = pid.id,
+        dashboardLive = statusOk,
+        adapterConnected = !adapterOffline,
+        sampleStale = pidStale,
+    )
     val dimmed = !effectiveOk
-    val displayLabel = if (statusOk && pidStale) "Not updating" else statusLabel
+    val displayLabel = when {
+        !adapterMeasurement -> if (statusOk && pidStale) "Not updating" else statusLabel
+        adapterOffline -> "Adapter offline"
+        lastUpdatedAt == 0L -> "Waiting"
+        pidStale -> "Not updating"
+        else -> "Live"
+    }
     val ageSeconds = if (lastUpdatedAt > 0) {
         ((now - lastUpdatedAt).coerceAtLeast(0) / 1000)
     } else {
@@ -1246,6 +1251,10 @@ private fun PidDetailSheet(
                 Spacer(Modifier.height(10.dp))
                 Text(
                     when {
+                        adapterMeasurement && adapterOffline ->
+                            "The adapter is disconnected. The gauge keeps the last reading; it is not live."
+                        adapterMeasurement ->
+                            "No new samples for ${ageSeconds ?: 0}s. The gauge keeps the last reading; it is not live."
                         adapterOffline -> "The adapter is disconnected. The gauge keeps the last reading; it is not live."
                         vehicleOffline -> "The adapter is connected but the vehicle stopped answering. The gauge keeps the last reading; it is not live."
                         else -> "No new samples for ${ageSeconds ?: 0}s. The gauge keeps the last reading; it is not live."

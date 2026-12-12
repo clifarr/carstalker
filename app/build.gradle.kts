@@ -22,8 +22,8 @@ android {
         targetSdk = 36
         // Semantic versioning: major * 10000 + minor * 100 + patch.
         // versionCode must only ever increase.
-        versionCode = 108
-        versionName = "0.5.1"
+        versionCode = 109
+        versionName = "0.6.0"
         buildConfigField("String", "RELEASE_CHANNEL", "\"beta\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

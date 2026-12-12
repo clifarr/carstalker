@@ -125,11 +125,19 @@ fun CarStalkerTheme(
     // Keep the Android theme (including Material's bottom-sheet dialog theme) aligned with the
     // app's Compose theme. Without this, a forced dark app on a light system keeps light system
     // bars and dialog surfaces.
-    LaunchedEffect(dark) {
+    //
+    // setApplicationNightMode persists per app. It must be cleared when the user picks "System",
+    // otherwise the previously forced mode stays in effect and "System" keeps showing the old
+    // appearance. MODE_NIGHT_AUTO maps to UI_MODE_NIGHT_UNDEFINED here, which follows the system.
+    // Key the effect on the selected mode, not only on the resolved brightness: switching from
+    // Dark to System while the system is also dark leaves `dark` unchanged, so a `dark` key would
+    // never clear the stored override.
+    LaunchedEffect(themeMode) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            view.context.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
-                if (dark) UiModeManager.MODE_NIGHT_YES else UiModeManager.MODE_NIGHT_NO,
-            )
+            runCatching {
+                view.context.getSystemService(UiModeManager::class.java)
+                    ?.setApplicationNightMode(applicationNightMode(themeMode))
+            }
         }
     }
     if (!view.isInEditMode) {
@@ -199,6 +207,20 @@ fun CarStalkerTheme(
     }
 }
 
+
+/**
+ * Maps the app's appearance choice to [UiModeManager.setApplicationNightMode].
+ *
+ * [UiModeManager.MODE_NIGHT_AUTO] is deliberate for [ThemeMode.SYSTEM]: it persists
+ * `UI_MODE_NIGHT_UNDEFINED`, which removes a previously forced per-app mode. Returning the
+ * resolved brightness instead would keep the old override on devices whose system brightness
+ * already matches it.
+ */
+internal fun applicationNightMode(themeMode: ThemeMode): Int = when (themeMode) {
+    ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+    ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+    ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+}
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this

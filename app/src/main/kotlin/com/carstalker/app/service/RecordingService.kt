@@ -27,6 +27,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Date
@@ -68,7 +71,8 @@ class RecordingService : Service() {
         }
         try {
             startForegroundCompat()
-            acquireLocks()
+            _isRunning.value = true
+            acquireLocks(useWifiLock = intent?.getBooleanExtra(EXTRA_WIFI_LOCK, false) == true)
             startHeartbeat()
         } catch (t: Throwable) {
             // A denied permission or a background-start restriction must not crash the app.
@@ -83,6 +87,7 @@ class RecordingService : Service() {
     }
 
     override fun onDestroy() {
+        _isRunning.value = false
         heartbeat?.cancel()
         heartbeat = null
         heartbeatScope.cancel()
@@ -209,7 +214,7 @@ class RecordingService : Service() {
     )
 
     @SuppressLint("WakelockTimeout")
-    private fun acquireLocks() {
+    private fun acquireLocks(useWifiLock: Boolean) {
         if (wakeLock == null) {
             val power = getSystemService(POWER_SERVICE) as PowerManager
             wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, WAKE_LOCK_TAG).apply {
@@ -217,7 +222,9 @@ class RecordingService : Service() {
                 acquire()
             }
         }
-        if (wifiLock == null) {
+        // A Wi-Fi lock keeps the radio awake for network adapters. Bluetooth and USB sessions
+        // do not need it, and holding it there only drains the battery.
+        if (useWifiLock && wifiLock == null) {
             runCatching {
                 val wifi = applicationContext.getSystemService(WIFI_SERVICE) as WifiManager
                 @Suppress("DEPRECATION")
@@ -272,15 +279,29 @@ class RecordingService : Service() {
         private const val ACTION_STOP = "com.carstalker.app.action.STOP_RECORDING"
         private const val WAKE_LOCK_TAG = "CarStalker:recording"
         private const val WIFI_LOCK_TAG = "CarStalker:recording"
+        private const val EXTRA_WIFI_LOCK = "com.carstalker.app.extra.WIFI_LOCK"
+
+        private val _isRunning = MutableStateFlow(false)
+
+        /**
+         * True while the service has been promoted to the foreground. It is set only after
+         * startForeground() succeeds, so the UI does not mistake a created-but-failed service
+         * for a protected recording.
+         */
+        val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
 
         /** How often the ongoing notification's sample count and last-sample clock refresh. */
         private const val HEARTBEAT_INTERVAL_MS = 5_000L
 
-        /** Returns false when the OS refused to start the foreground service at all. */
-        fun start(context: Context): Boolean = runCatching {
+        /**
+         * Returns false when the OS refused to start the foreground service at all.
+         * [wifiLock] must be true only for a network (Wi-Fi/TCP) adapter session.
+         */
+        fun start(context: Context, wifiLock: Boolean = false): Boolean = runCatching {
             ContextCompat.startForegroundService(
                 context,
-                Intent(context, RecordingService::class.java),
+                Intent(context, RecordingService::class.java)
+                    .putExtra(EXTRA_WIFI_LOCK, wifiLock),
             )
             true
         }.getOrDefault(false)

@@ -13,6 +13,7 @@ import com.carstalker.app.data.applyPedalCalibration
 import com.carstalker.app.data.calibratedPedalPids
 import com.carstalker.app.data.hasPedalCalibration
 import com.carstalker.app.data.lastVehicleLabel
+import com.carstalker.app.data.isDetailSampleLive
 import com.carstalker.app.data.isSampleStale
 import com.carstalker.app.data.movedDashboardPids
 import com.carstalker.app.data.otherSupportedPids
@@ -112,6 +113,58 @@ class LiveParamsTest {
         assertFalse(isSampleStale(lastSampleAt = 10_000L, now = 19_999L))
         assertTrue(isSampleStale(lastSampleAt = 10_000L, now = 20_001L))
         assertTrue(isSampleStale(lastSampleAt = 1_000L, now = 2_500L, thresholdMs = 1_000L))
+    }
+
+    @Test
+    fun `adapter voltage stays live while the vehicle is offline`() {
+        assertTrue(
+            isDetailSampleLive(
+                pidId = LiveKeys.ADAPTER_VOLTAGE,
+                dashboardLive = false,
+                adapterConnected = true,
+                sampleStale = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `adapter voltage still needs a connected adapter and a fresh sample`() {
+        assertFalse(
+            isDetailSampleLive(
+                pidId = LiveKeys.ADAPTER_VOLTAGE,
+                dashboardLive = true,
+                adapterConnected = false,
+                sampleStale = false,
+            ),
+        )
+        assertFalse(
+            isDetailSampleLive(
+                pidId = LiveKeys.ADAPTER_VOLTAGE,
+                dashboardLive = true,
+                adapterConnected = true,
+                sampleStale = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `ecu parameters follow the dashboard live state`() {
+        assertFalse(
+            isDetailSampleLive(
+                pidId = 0x0C,
+                dashboardLive = false,
+                adapterConnected = true,
+                sampleStale = false,
+            ),
+        )
+        assertTrue(
+            isDetailSampleLive(
+                pidId = 0x0C,
+                dashboardLive = true,
+                adapterConnected = true,
+                sampleStale = false,
+            ),
+        )
     }
 
     private fun pedalDashboard(enabled: Boolean = true): DashboardConfig =

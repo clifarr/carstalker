@@ -8,9 +8,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
@@ -376,48 +373,6 @@ fun ConnectScreen(
 
                 Spacer(Modifier.height(24.dp))
             }
-            }
-        }
-
-        val busy = connection is ConnectionState.Connecting || connection is ConnectionState.Initializing
-        AnimatedVisibility(visible = busy, enter = fadeIn(), exit = fadeOut()) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Carbon.copy(alpha = 0.72f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                ) {
-                    Column(
-                        Modifier.padding(horizontal = 34.dp, vertical = 30.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        CircularProgressIndicator(
-                            color = stalker.accent,
-                            strokeWidth = 3.dp,
-                            modifier = Modifier.size(46.dp),
-                        )
-                        Spacer(Modifier.height(18.dp))
-                        Text(
-                            when (val state = connection) {
-                                is ConnectionState.Initializing -> state.stage
-                                else -> "Connecting to adapter"
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            "Keep the ignition on",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = stalker.muted,
-                        )
-                    }
-                }
             }
         }
     }

@@ -20,6 +20,7 @@ import com.carstalker.app.data.toPid
 import com.carstalker.app.data.visiblePollPids
 import com.carstalker.app.transport.demo.DemoControllable
 import com.carstalker.app.transport.demo.DemoScenario
+import com.carstalker.app.transport.tcp.TcpTransport
 import com.carstalker.core.dtc.Dtc
 import com.carstalker.core.dtc.DtcGroup
 import com.carstalker.core.dtc.EcuDtcReport
@@ -793,7 +794,7 @@ class ObdSession(
         _recordingIssue.value = null
         _recordingStall.value = null
         setRecordingState(RecordingState.RECORDING)
-        if (!RecordingService.start(context)) {
+        if (!RecordingService.start(context, wifiLock = transport is TcpTransport)) {
             val reason = "Recording continues, but the background service could not start. " +
                 "Keep the app open, or lock-screen recording may stop."
             _recordingIssue.value = reason
@@ -813,7 +814,7 @@ class ObdSession(
      * was already running; starting it again updates the existing foreground notification.
      */
     fun refreshRecordingNotification() {
-        if (isRecording) RecordingService.start(context)
+        if (isRecording) RecordingService.start(context, wifiLock = transport is TcpTransport)
     }
 
     /** Called by the foreground service when it cannot protect background capture. */

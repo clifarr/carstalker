@@ -1,0 +1,46 @@
+Categories:
+  - Connectivity
+License: MIT
+AuthorName: CarStalker contributors
+WebSite: https://clifarr.github.io/carstalker/
+SourceCode: https://github.com/clifarr/carstalker
+IssueTracker: https://github.com/clifarr/carstalker/issues
+Changelog: https://github.com/clifarr/carstalker/blob/main/CHANGELOG.md
+
+AutoName: CarStalker
+
+RepoType: git
+Repo: https://github.com/clifarr/carstalker.git
+
+Summary: OBD-II diagnostics, live dashboards and drive recordings
+Description: |-
+  CarStalker talks to a Bluetooth, USB or Wi-Fi ELM327 OBD-II adapter and turns the car's data
+  into live dashboards, diagnostic reports and drive recordings.
+
+  * Live dashboards: RPM, speed, coolant, load and any other parameter the ECU advertises, with
+    several dashboards, per-dashboard parameter lists and a single-value focus mode.
+  * Guided diagnostics: readiness monitors, Mode 06 self-tests, freeze frames, a throttle/pedal
+    channel finder and step-by-step tests for common faults, with the evidence and confidence
+    shown instead of a bare verdict.
+  * Drive recordings: every sample is written to wide-format CSV with a metadata preamble, then
+    shared or analysed anywhere. Recording keeps running in the background; pauses measured by
+    Android are reported instead of being hidden.
+  * Reports: a shop-branded PDF with VIN, modules, trouble codes, freeze frames, readiness and
+    Mode 06 results, previewed in-app before sharing or printing.
+  * Custom PIDs: define manufacturer-specific parameters with a formula, unit and range.
+  * Demo mode: a simulated 2013 BRZ, so the whole app can be explored without an adapter or a car.
+
+  No account, no analytics and no network service beyond the local adapter. Recordings, settings
+  and diagnostics stay on the phone unless the user shares them.
+
+Builds:
+  - versionName: 0.6.0
+    versionCode: 109
+    commit: v0.6.0
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.6.0
+CurrentVersionCode: 109

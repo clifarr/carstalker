@@ -7,6 +7,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,6 +41,7 @@ import com.carstalker.app.data.calibratedPedalPids
 import com.carstalker.app.data.otherSupportedPids
 import com.carstalker.app.service.ConnectionState
 import com.carstalker.app.transport.demo.DemoScenario
+import com.carstalker.app.ui.components.ConnectingOverlay
 import com.carstalker.app.ui.components.PedalChannelCheckDialog
 import com.carstalker.app.ui.components.PidPickerSheet
 import com.carstalker.app.ui.navigation.Routes
@@ -138,10 +140,10 @@ fun CarStalkerShell(
                 debugActionDone = true
                 viewModel.setTheme(com.carstalker.app.data.ThemeMode.DARK)
             }
-            "disconnect" -> if (connection is ConnectionState.Ready ||
-                connection is ConnectionState.Error ||
-                connection is ConnectionState.Connecting
-            ) {
+            // Clear whatever session an earlier test left behind, immediately and once. Waiting
+            // for a Ready connection would disconnect the demo session the test starts later,
+            // because this effect also runs when the connection state changes.
+            "disconnect" -> {
                 debugActionDone = true
                 viewModel.disconnect()
             }
@@ -285,6 +287,13 @@ fun CarStalkerShell(
                 onShare = viewModel::sharePdfPreview,
                 onPrint = viewModel::printPdfPreview,
             )
+        }
+
+        // Drawn over the whole Scaffold, not inside ConnectScreen, so the scrim also covers the
+        // tab bar and the navigation-bar inset instead of stopping at the content edge.
+        val busy = connection is ConnectionState.Connecting || connection is ConnectionState.Initializing
+        AnimatedVisibility(visible = busy, enter = fadeIn(), exit = fadeOut()) {
+            ConnectingOverlay(connection)
         }
     }
 

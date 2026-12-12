@@ -53,6 +53,21 @@ fun isSampleStale(
 ): Boolean = lastSampleAt > 0 && now - lastSampleAt > thresholdMs
 
 /**
+ * Whether a parameter's detail view should treat its newest sample as live.
+ *
+ * Adapter voltage is measured by the dongle with `ATRV` and keeps streaming after the ignition
+ * is switched off, so a silent ECU must not mark it stale. A disconnected adapter or an old
+ * adapter sample still does. Every other parameter follows the dashboard-wide live state.
+ */
+fun isDetailSampleLive(
+    pidId: Int,
+    dashboardLive: Boolean,
+    adapterConnected: Boolean,
+    sampleStale: Boolean,
+): Boolean = !sampleStale &&
+    if (pidId == LiveKeys.ADAPTER_VOLTAGE) adapterConnected else dashboardLive
+
+/**
  * Adds or removes [pidId]. Returns null when adding would exceed [max], so the caller can
  * explain why nothing changed instead of silently dropping the request.
  */

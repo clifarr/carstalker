@@ -46,7 +46,10 @@ import com.carstalker.app.R
 import com.carstalker.app.data.AppLinks
 import com.carstalker.app.data.CustomPid
 import com.carstalker.app.data.ThemeMode
+import com.carstalker.app.service.OemBackgroundGuides
+import com.carstalker.app.service.SettingsDestination
 import com.carstalker.app.ui.CarStalkerViewModel
+import com.carstalker.app.ui.components.BackgroundSteps
 import com.carstalker.app.ui.components.ChoiceRow
 import com.carstalker.app.ui.components.CustomPidDialog
 import com.carstalker.app.ui.components.stalkerSwitchColors
@@ -293,37 +296,116 @@ fun SettingsScreen(viewModel: CarStalkerViewModel) {
         }
 
         SettingsSection("Recording in the background") {
-            val batteryExempt by viewModel.batteryOptimizationExempt.collectAsStateWithLifecycle()
-            Text(
-                if (batteryExempt) {
-                    "Battery optimization is off for CarStalker, so Android will not freeze the " +
-                        "poll loop while a recording runs in the background."
-                } else {
-                    "Battery optimization is on. Android can freeze CarStalker while it records " +
-                        "in the background, which leaves gaps in the CSV with no samples."
+            val health by viewModel.backgroundHealth.collectAsStateWithLifecycle()
+            val recording by viewModel.recording.collectAsStateWithLifecycle()
+            val guide = OemBackgroundGuides.forFamily(health.oemFamily)
+
+            BackgroundStatusRow(
+                title = "Foreground recording service",
+                value = when {
+                    health.recordingServiceActive -> "Active"
+                    recording -> "Not protected"
+                    else -> "Inactive"
                 },
-                style = MaterialTheme.typography.bodySmall,
-                color = if (batteryExempt) stalker.muted else stalker.warning,
+                detail = when {
+                    health.recordingServiceActive ->
+                        "Android is running the connected-device service for this recording."
+                    recording ->
+                        "A recording is active, but Android did not keep the service. Keep the app " +
+                            "open; lock-screen recording may stop."
+                    else -> "Starts automatically when a recording starts."
+                },
+                warning = recording && !health.recordingServiceActive,
             )
-            if (viewModel.xiaomiDevice) {
-                Text(
-                    "Xiaomi and HyperOS need two more settings: allow Autostart for CarStalker, " +
-                        "and set Battery saver to No restrictions. Locking the app in the recent " +
-                        "apps list also helps.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = stalker.muted,
+            BackgroundStatusRow(
+                title = "Android background usage",
+                value = when (health.androidBatteryExempt) {
+                    true -> "Not restricted"
+                    false -> "Android may optimize"
+                    null -> "Unavailable"
+                },
+                detail = when (health.androidBatteryExempt) {
+                    true -> "Android will not apply Doze to CarStalker. This does not change " +
+                        "manufacturer battery or autostart controls."
+                    false -> "This is normal and not an error by itself. The foreground service " +
+                        "protects a recording; an exemption is optional."
+                    null -> "This Android version could not report the exemption state."
+                },
+                warning = false,
+            )
+            BackgroundStatusRow(
+                title = "Battery saver",
+                value = when (health.powerSaveMode) {
+                    true -> "On"
+                    false -> "Off"
+                    null -> "Unknown"
+                },
+                detail = when (health.powerSaveMode) {
+                    true -> "Battery saver can delay background work. Turn it off while recording " +
+                        "if pauses appear."
+                    false -> "The system battery saver is off."
+                    null -> "This Android version could not report battery saver state."
+                },
+                warning = health.powerSaveMode == true,
+            )
+            if (health.powerSaveMode == true) {
+                OutlinedButton(
+                    onClick = {
+                        viewModel.openBackgroundSettings(SettingsDestination.ANDROID_BATTERY_SAVER)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text("Open battery saver settings") }
+            }
+            BackgroundStatusRow(
+                title = "Notifications",
+                value = when (health.notificationsAllowed) {
+                    true -> "Allowed"
+                    false -> "Disabled"
+                    null -> "Unknown"
+                },
+                detail = when (health.notificationsAllowed) {
+                    true -> "The ongoing recording notice can show its sample count and Stop action."
+                    false -> "A recording can still run, but its notice may only appear in " +
+                        "Android's Task Manager instead of the notification drawer."
+                    null -> "This Android version could not report notification permission."
+                },
+                warning = health.notificationsAllowed == false,
+            )
+            health.lastSampleAgeMs?.let { age ->
+                BackgroundStatusRow(
+                    title = "Newest sample",
+                    value = if (age < 2_000) "Just now" else "${age / 1_000} s ago",
+                    detail = "If this stops advancing, Android has paused the poll loop.",
+                    warning = age >= 10_000,
                 )
             }
-            OutlinedButton(
-                onClick = viewModel::openAppBatterySettings,
-                modifier = Modifier.fillMaxWidth(),
-            ) { Text("Open battery settings") }
-            if (viewModel.xiaomiDevice) {
-                OutlinedButton(
-                    onClick = viewModel::openAutostartSettings,
-                    modifier = Modifier.fillMaxWidth(),
-                ) { Text("Open autostart settings") }
-            }
+
+            Text(
+                "${guide.title} background settings",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                if (guide.needsOemSpecificExplanation) {
+                    "May need attention if recordings stop. Android cannot read these settings, " +
+                        "so check them yourself; the buttons open the closest screen this phone offers."
+                } else {
+                    "Standard Android settings are usually enough. Change them only if recordings stop."
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = stalker.muted,
+            )
+            BackgroundSteps(
+                guide = guide,
+                onAction = viewModel::openBackgroundSettings,
+                showSource = true,
+            )
+            Text(
+                "A recording test: start one, lock the screen for a few minutes, then return. " +
+                    "Any pause is shown on the dashboard and written into the recording.",
+                style = MaterialTheme.typography.bodySmall,
+                color = stalker.muted,
+            )
         }
 
         SettingsSection("Reports") {
@@ -449,6 +531,40 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
     }
     Spacer(Modifier.height(20.dp))
+}
+
+/**
+ * One verifiable background-recording fact. Colour is never the only signal: the value text
+ * says what the state is.
+ */
+@Composable
+private fun BackgroundStatusRow(
+    title: String,
+    value: String,
+    detail: String,
+    warning: Boolean,
+) {
+    val stalker = LocalStalkerColors.current
+    Column {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                value,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (warning) stalker.warning else stalker.muted,
+            )
+        }
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = stalker.muted)
+    }
 }
 
 @Composable
