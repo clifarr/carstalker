@@ -21,6 +21,7 @@
 - Test demo mode and, if possible, a real adapter.
 - Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
 - Add the release to [CHANGELOG.md](../CHANGELOG.md).
+- Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` for the store listing.
 - Update the beta notes in [store-listing.md](store-listing.md) if needed.
 - Commit and push.
 
@@ -54,7 +55,7 @@ gh workflow enable "Release APK" --repo clifarr/carstalker
    git push origin v0.3.0-beta1
    ```
 
-2. The **Release APK** workflow runs tests and lint, builds the signed APK and AAB, generates `SHA256SUMS`, and creates a GitHub Release with all three files.
+2. The **Release APK** workflow runs tests and lint, builds the signed APK and AAB, generates `SHA256SUMS`, and creates a GitHub Release with all three files. Keep release assets immutable: publish a new patch release instead of replacing an existing APK, because F-Droid's `Binaries` verification pins the checksum of each published asset.
 3. Verify the release locally:
 
    ```bash
