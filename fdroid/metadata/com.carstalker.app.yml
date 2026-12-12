@@ -5,42 +5,25 @@ AuthorName: CarStalker contributors
 WebSite: https://clifarr.github.io/carstalker/
 SourceCode: https://github.com/clifarr/carstalker
 IssueTracker: https://github.com/clifarr/carstalker/issues
-Changelog: https://github.com/clifarr/carstalker/blob/main/CHANGELOG.md
+Changelog: https://github.com/clifarr/carstalker/blob/HEAD/CHANGELOG.md
 
 AutoName: CarStalker
 
 RepoType: git
 Repo: https://github.com/clifarr/carstalker.git
 
-Summary: OBD-II diagnostics, live dashboards and drive recordings
-Description: |-
-  CarStalker talks to a Bluetooth, USB or Wi-Fi ELM327 OBD-II adapter and turns the car's data
-  into live dashboards, diagnostic reports and drive recordings.
-
-  * Live dashboards: RPM, speed, coolant, load and any other parameter the ECU advertises, with
-    several dashboards, per-dashboard parameter lists and a single-value focus mode.
-  * Guided diagnostics: readiness monitors, Mode 06 self-tests, freeze frames, a throttle/pedal
-    channel finder and step-by-step tests for common faults, with the evidence and confidence
-    shown instead of a bare verdict.
-  * Drive recordings: every sample is written to wide-format CSV with a metadata preamble, then
-    shared or analysed anywhere. Recording keeps running in the background; pauses measured by
-    Android are reported instead of being hidden.
-  * Reports: a shop-branded PDF with VIN, modules, trouble codes, freeze frames, readiness and
-    Mode 06 results, previewed in-app before sharing or printing.
-  * Custom PIDs: define manufacturer-specific parameters with a formula, unit and range.
-  * Demo mode: a simulated 2013 BRZ, so the whole app can be explored without an adapter or a car.
-
-  No account, no analytics and no network service beyond the local adapter. Recordings, settings
-  and diagnostics stay on the phone unless the user shares them.
+Binaries: https://github.com/clifarr/carstalker/releases/download/v%v/carstalker-v%v.apk
+AllowedAPKSigningKeys: 52b79a796af078342835368fc5ceda84bec2e2234e90bc3f406651eda681f47e
 
 Builds:
-  - versionName: 0.6.0
-    versionCode: 109
-    commit: v0.6.0
+  - versionName: '0.6.1'
+    versionCode: 110
+    commit: 8529e3deac7aa7ffad7bb7e7594906683fbbeed0
     gradle:
       - yes
+    output: app/build/outputs/apk/release/app-release-unsigned.apk
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.6.0
-CurrentVersionCode: 109
+CurrentVersion: 0.6.1
+CurrentVersionCode: 110
