@@ -1,0 +1,5 @@
+Background recording guidance now reports only what Android can verify, with the current phone's manufacturer steps and shortcuts to the closest settings screen. Battery saver is detected and explained, and the Wi-Fi lock is taken only for network adapters.
+
+Battery voltage keeps updating with the ignition off, because it is measured by the adapter rather than the ECU. The connecting overlay now covers the whole screen, and choosing System appearance clears a previously forced mode.
+
+HyperOS 3's per-app battery screen is restored, and background hint buttons wrap cleanly on narrow screens.

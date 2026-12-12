@@ -17,7 +17,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
+        // JitPack is only used for usb-serial-for-android; restricting the group keeps
+        // dependency resolution from silently falling back to it for anything else.
+        maven {
+            url = uri("https://jitpack.io")
+            content { includeGroup("com.github.mik3y") }
+        }
     }
 }
 

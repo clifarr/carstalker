@@ -64,12 +64,46 @@ gh workflow enable "Release APK" --repo clifarr/carstalker
 
 4. Announce the release.
 
+## Reproducible builds
+
+The F-Droid recipe uses `Binaries` and `AllowedAPKSigningKeys`, so F-Droid distributes the
+developer-signed APK only when its own rebuild matches it byte for byte. Two rules keep that
+possible:
+
+- **Build release APKs from a clean checkout, never from an incremental build directory.**
+  Run `./gradlew --no-build-cache clean :app:assembleRelease` (or let CI, which always starts
+  clean, build it). An incremental build can produce a different `classes.dex` and baseline
+  profile from the same source.
+- **Keep `vcsInfo.include = false`** in `app/build.gradle.kts`. AGP otherwise embeds
+  `META-INF/version-control-info.textproto` with the revision and a dirty flag, which makes the
+  APK depend on the checkout state and can never match an F-Droid rebuild.
+
+Verify a published APK against a clean rebuild before announcing the release:
+
+```bash
+git clone https://github.com/clifarr/carstalker.git /tmp/verify
+cd /tmp/verify && git checkout vX.Y.Z
+./gradlew --no-build-cache clean :app:assembleRelease   # unsigned
+pip install apksigcopier
+apksigcopier compare --unsigned /path/to/carstalker-vX.Y.Z.apk \
+  app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+`apksigcopier compare` must print nothing and exit 0. If it fails, do not publish a `Binaries`
+entry for that release; F-Droid would reject the verification.
+
 ## F-Droid
 
 The build recipe and the submission checklist live in [fdroid/](../fdroid). The metadata is a
 copy of the file that goes into the [fdroiddata](https://gitlab.com/fdroid/fdroiddata)
 repository; keep the `Builds` entry, `CurrentVersion` and `CurrentVersionCode` in step with each
-tag. F-Droid signs its own build, so its APK cannot be installed over the GitHub APK.
+tag.
+
+From 0.6.1 on, the recipe uses `Binaries` and `AllowedAPKSigningKeys`, so F-Droid distributes the
+developer-signed APK when its rebuild matches. Users can then move between GitHub/Obtainium and
+F-Droid without uninstalling or losing data. If a release is not reproducible, drop the `Binaries`
+entry for that build; F-Droid then signs it with its own key and switching between channels needs
+an uninstall, which must be stated in the release notes.
 
 ## Play Store later
 

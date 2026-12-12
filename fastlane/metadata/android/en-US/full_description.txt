@@ -1,0 +1,32 @@
+CarStalker connects to a Bluetooth, USB or Wi-Fi ELM327 OBD-II adapter and turns the car's data into live dashboards, diagnostic reports and drive recordings.
+
+LIVE TELEMETRY
+RPM, speed, load, coolant, intake temperature, MAF, throttle, fuel trims, fuel level and any other parameter the ECU advertises. The default dashboard picks the most useful values your car reports; up to ten can be shown. Create additional dashboards with only the values you need — a single-value dashboard such as battery voltage updates as fast as the adapter allows.
+
+GUIDED DIAGNOSTICS
+Step-by-step tests use live data and the ECU's own self-tests to rank plausible causes, show competing explanations and suggest one next check. Every result lists its observations, the evidence for and against each cause, a confidence category and what it cannot prove. Readiness monitors, Mode 06 on-board monitor results, freeze frames and a throttle/pedal channel finder are included.
+
+TROUBLE CODES
+Read stored, pending and permanent diagnostic trouble codes with human-readable descriptions, see MIL status, and clear codes behind a confirmation. A bundled generic SAE J2012 catalogue covers more than 9,500 codes.
+
+DRIVE RECORDINGS
+Every sample is written to wide-format CSV with a metadata preamble, then shared or analysed anywhere. Recordings keep running in the background with a foreground service and a wake lock; pauses measured by Android are reported instead of being hidden, and are stored in the recording's metadata. Recordings play back offline with a scrub timeline and live chart.
+
+REPORTS
+Preview a shop-branded PDF with VIN, modules, trouble codes, freeze frames, readiness and Mode 06 results, then share or print it.
+
+CUSTOM PIDS
+Define manufacturer-specific parameters with a formula (A, B, C and D are the response bytes), unit, range and decimals.
+
+ADAPTER SUPPORT
+Bluetooth Classic, Bluetooth LE, USB (FTDI, CH340, CP210x, PL2303 and CDC-ACM) and Wi-Fi ELM327 adapters. Discovery is always manual; nothing connects in the background.
+
+DEMO MODE
+A simulated 2013 BRZ lets you explore the whole app — dashboards, codes, recordings, reports and guided tests — without an adapter or a car.
+
+PRIVACY
+No account, no ads, no analytics and no telemetry. Settings, vehicle identity, recordings and reports stay on the phone until you choose to share them. There is no server component; the INTERNET permission is used only to reach a Wi-Fi adapter on the local network.
+
+CarStalker is a diagnostic aid, not a replacement for service information or a professional inspection. It speaks generic OBD-II (SAE J1979) and does not read manufacturer-specific modules or perform service functions. Clearing codes resets readiness monitors.
+
+CarStalker is open source under the MIT licence. The source, the diagnostic rules and the evidence are in the repository.

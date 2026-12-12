@@ -1,0 +1,1 @@
+Packaging release for F-Droid. Release APKs no longer embed git revision metadata, so a clean build from the tagged source is byte-for-byte reproducible. Store metadata and screenshots are now in the repository. No behaviour changes.

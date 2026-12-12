@@ -3,6 +3,23 @@
 All notable changes to CarStalker are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [0.6.1] - 2026-12-12
+
+Version code 110. A packaging release with no behaviour changes: reproducible builds for F-Droid
+and store metadata in the repository.
+
+### Changed
+
+- **Release APKs no longer embed git revision metadata.** AGP wrote
+  `META-INF/version-control-info.textproto` with the revision and a dirty flag, so the APK
+  depended on the state of the checkout rather than the source alone and an F-Droid rebuild could
+  never match a published APK. With `vcsInfo.include = false`, a clean build from the tagged
+  source is byte-for-byte reproducible.
+- **Fastlane store metadata** under `fastlane/metadata/android/en-US/`: title, descriptions, the
+  launcher icon, phone screenshots and release notes, ready for F-Droid and other stores.
+- **JitPack is restricted to `com.github.mik3y`**, the only dependency that needs it, so
+  dependency resolution cannot silently fall back to JitPack for anything else.
+
 ## [0.6.0] - 2026-12-12
 
 Version code 109. Background recording guidance that reports only what Android can verify, the

@@ -20,10 +20,10 @@ android {
         applicationId = "com.carstalker.app"
         minSdk = 26
         targetSdk = 36
-        // Semantic versioning: major * 10000 + minor * 100 + patch.
-        // versionCode must only ever increase.
-        versionCode = 109
-        versionName = "0.6.0"
+        // versionCode is a monotonic release counter, not derived from the semantic version:
+        // 0.5.1 was 108 and 0.6.0 is 109. It must only ever increase.
+        versionCode = 110
+        versionName = "0.6.1"
         buildConfigField("String", "RELEASE_CHANNEL", "\"beta\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,6 +45,13 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
+            // AGP embeds META-INF/version-control-info.textproto with the git revision and a
+            // dirty flag. That makes the APK depend on the state of the checkout instead of the
+            // source alone, so an F-Droid rebuild can never match a published APK. F-Droid
+            // reproducible builds compare the complete payload byte for byte.
+            vcsInfo {
+                include = false
+            }
         }
     }
 

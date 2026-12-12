@@ -39,7 +39,7 @@ CarStalker is distributed as a signed APK from GitHub Releases. It is not on Goo
 
 - Download the new APK from the latest release and install it over the old one. The signing key is the same, so settings and recordings are kept.
 - **Automatic updates:** add <https://github.com/clifarr/carstalker> to [Obtainium](https://github.com/ImranR98/Obtainium). Obtainium checks GitHub Releases and offers updates.
-- **F-Droid:** the build recipe is prepared in [fdroid/](../fdroid) and submitted to F-Droid for review. F-Droid signs its own build, so moving between the GitHub APK and an F-Droid build requires uninstalling first; back up any recordings you want to keep.
+- **F-Droid:** the recipe, store metadata and reproducible-build verification are prepared in [fdroid/](../fdroid) for submission. From 0.6.1 on the F-Droid build is reproducible with the same signing key as the GitHub APK, so a future F-Droid listing should update in place without losing settings or recordings. Nothing is listed yet; keep using GitHub Releases or Obtainium until the listing appears.
 
 ## Troubleshooting
 
