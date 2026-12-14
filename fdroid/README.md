@@ -17,8 +17,8 @@ so a change in the build system is visible in the same pull request.
 | --- | --- |
 | Recipe (`fdroid lint`, `fdroid scanner`, `fdroid checkupdates`) | Passes locally |
 | Fastlane metadata in the build commit | Imported by `fdroid update` |
-| Reproducible build of 0.6.2 | Verified on the official F-Droid buildserver |
-| `fdroid build` on the buildserver | Passed, `Binaries` verification succeeded |
+| Reproducible build of 0.6.3 | Verified by the fdroiddata MR pipeline |
+| `fdroid build` and `check apk` | Passed on the MR pipeline |
 | Eligibility (3 months of public development) | 2027-02-23, or an accepted exception |
 | Merge request | Opened: !62284 |
 
@@ -30,9 +30,9 @@ F-Droid without uninstalling.
 
 - Certificate: `CN=CarStalker`, SHA-256
   `52b79a796af078342835368fc5ceda84bec2e2234e90bc3f406651eda681f47e`.
-- 0.6.0 and 0.6.1 are not reproducible and were left unchanged. 0.6.2 disables AGP's
-  platform-dependent baseline-profile compiler and builds cleanly; the official buildserver
-  reproduces the published APK.
+- 0.6.0 and 0.6.1 were not reproducible. 0.6.2 disabled AGP's platform-dependent
+  baseline-profile compiler. 0.6.3 also removes the Gradle "Dependencies metadata" signing
+  block that the F-Droid binary scanner rejects. 0.6.3 is the submission target.
 - If a release fails `apksigcopier compare`, remove its `Binaries` entry. F-Droid then signs it
   with its own key, and switching between channels needs an uninstall; say so in the release
   notes.
