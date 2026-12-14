@@ -19,8 +19,8 @@ so a change in the build system is visible in the same pull request.
 | Fastlane metadata in the build commit | Imported by `fdroid update` |
 | Reproducible build of 0.6.3 | Verified by the fdroiddata MR pipeline |
 | `fdroid build` and `check apk` | Passed on the MR pipeline |
-| Eligibility (3 months of public development) | 2027-02-23, or an accepted exception |
-| Merge request | Opened: !62284 |
+| Eligibility (6 months of public development) | 2027-05-23, or an accepted exception |
+| Merge request | !62284 closed 2026-12-14 (app age; template). Resubmit on/after 2027-05-23. |
 
 ## Signing
 

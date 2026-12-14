@@ -24,7 +24,7 @@ The tag commit differs from the source commit only in `fdroid/` metadata, which 
 
 | Area | Status | Evidence |
 | --- | --- | --- |
-| Inclusion eligibility (3 months) | **BLOCKED** | Public development started 2026-11-23; usual eligibility date 2027-02-23. See below. |
+| Inclusion eligibility (6 months) | **BLOCKED** | Public development started 2026-11-23; eligibility date 2027-05-23. MR !62284 was closed for this reason on 2026-12-14. |
 | Licence / FLOSS dependencies | PASS | MIT app; all 172 resolved coordinates are Apache-2.0/MIT. |
 | Proprietary SDKs, tracking, ads | PASS | None in Gradle files or APK; no Play Services, Firebase, Crashlytics or ad SDKs. |
 | Privacy / permissions | PASS | Only local adapter, Bluetooth/USB/Wi-Fi and recording permissions; no telemetry. |
@@ -40,16 +40,18 @@ The tag commit differs from the source commit only in `fdroid/` metadata, which 
 | Binary scanner (0.6.2) | FAIL | Gradle "Dependencies metadata" signing block; fixed in 0.6.3. |
 | Reproducible build (0.6.0) | FAIL | Incremental build plus embedded VCS info; fixed in 0.6.1/0.6.2. |
 | fdroiddata MR pipeline | **PASS** | All 9 jobs green on 0.6.3, including `fdroid build` and `check apk`. |
-| Public submission | See SUBMISSION.md | MR !62284 opened with an early-consideration request. |
+| Public submission | **CLOSED** | MR !62284 closed 2026-12-14: app under six months old, and the MR template was not followed. Nothing technical was cited. |
 
 ## Eligibility
 
-The repository was created on 2026-11-23 and has six published releases. F-Droid's inclusion policy
-requires at least three months of public active development unless the app has proven users, the
-author maintains other F-Droid apps, or it is event-specific. None of the exceptions is
+The repository was created on 2026-11-23 and has seven published releases. F-Droid's inclusion
+policy requires at least six months of public active development unless the app has proven users,
+the author maintains other F-Droid apps, or it is event-specific. None of the exceptions is
 substantiated: the repository has one star and no issue history, and download counts do not prove
-distinct active users. The usual eligibility date is **2027-02-23**. The maintainer chose to submit
-now and ask reviewers for early consideration with the release history as evidence.
+distinct active users. The eligibility date is **2027-05-23**. MR !62284 was submitted early and
+closed on 2026-12-14 for this reason and for not following the MR template; no technical problem
+was cited. Resubmit on or after 2027-05-23 with the template filled in, as prepared in
+[SUBMISSION.md](SUBMISSION.md).
 
 ## Build recipe
 
