@@ -22,8 +22,8 @@ android {
         targetSdk = 36
         // versionCode is a monotonic release counter, not derived from the semantic version:
         // 0.5.1 was 108 and 0.6.0 is 109. It must only ever increase.
-        versionCode = 111
-        versionName = "0.6.2"
+        versionCode = 112
+        versionName = "0.6.3"
         buildConfigField("String", "RELEASE_CHANNEL", "\"beta\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

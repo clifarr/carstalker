@@ -3,6 +3,18 @@
 All notable changes to CarStalker are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [0.6.3] - 2026-12-14
+
+Version code 112. Removes a signing-block entry that F-Droid's binary scanner rejects.
+
+### Changed
+
+- **Release APKs no longer carry the Gradle "Dependencies metadata" signing block.** AGP writes
+  it into the APK signing block by default and it is only consumed by Google Play for SDK-usage
+  reporting. F-Droid's scanner treats unknown signing-block entries as a problem, so
+  `android.includeDependencyInfoInApks=false` removes it. The APK stays reproducible and the
+  allowed-signer verification still passes.
+
 ## [0.6.2] - 2026-12-13
 
 Version code 111. Makes the release APK identical on every build platform, so F-Droid can

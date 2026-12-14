@@ -1,0 +1,1 @@
+Removes the Gradle "Dependencies metadata" entry from the APK signing block, which F-Droid's binary scanner rejects. The entry is only used by Google Play for SDK reporting. No behaviour changes.
