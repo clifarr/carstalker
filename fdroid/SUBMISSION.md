@@ -6,9 +6,9 @@ Ready-to-copy material for the `fdroiddata` merge request. The authoritative rec
 
 ## Route
 
-Open a merge request against <https://gitlab.com/fdroid/fdroiddata> (branch
-`com.carstalker.app`). No request-for-packaging issue exists for CarStalker, so do not open a
-duplicate RFP. An MR is the correct route because the upstream author is submitting the recipe.
+**Merge request opened:** <https://gitlab.com/fdroid/fdroiddata/-/merge_requests/62284>
+(branch `clifarr:com.carstalker.app` → `fdroid:master`). No request-for-packaging issue exists for
+CarStalker, so no duplicate RFP was opened.
 
 ## Eligibility
 

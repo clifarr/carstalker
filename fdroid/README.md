@@ -20,7 +20,7 @@ so a change in the build system is visible in the same pull request.
 | Reproducible build of 0.6.2 | Verified on the official F-Droid buildserver |
 | `fdroid build` on the buildserver | Passed, `Binaries` verification succeeded |
 | Eligibility (3 months of public development) | 2027-02-23, or an accepted exception |
-| Merge request | Not opened yet; see SUBMISSION.md |
+| Merge request | Opened: !62284 |
 
 ## Signing
 
