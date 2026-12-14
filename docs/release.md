@@ -68,16 +68,20 @@ gh workflow enable "Release APK" --repo clifarr/carstalker
 ## Reproducible builds
 
 The F-Droid recipe uses `Binaries` and `AllowedAPKSigningKeys`, so F-Droid distributes the
-developer-signed APK only when its own rebuild matches it byte for byte. Two rules keep that
+developer-signed APK only when its own rebuild matches it byte for byte. Three rules keep that
 possible:
 
 - **Build release APKs from a clean checkout, never from an incremental build directory.**
   Run `./gradlew --no-build-cache clean :app:assembleRelease` (or let CI, which always starts
-  clean, build it). An incremental build can produce a different `classes.dex` and baseline
-  profile from the same source.
+  clean, build it). An incremental build can produce a different `classes.dex` from the
+  same source.
 - **Keep `vcsInfo.include = false`** in `app/build.gradle.kts`. AGP otherwise embeds
   `META-INF/version-control-info.textproto` with the revision and a dirty flag, which makes the
   APK depend on the checkout state and can never match an F-Droid rebuild.
+- **Keep the `compileReleaseArtProfile` task disabled.** AGP's merged baseline profile is written
+  with a platform-dependent entry order, so a Linux build differs from a macOS build even when
+  the DEX and resources match. The profile is a startup optimization; `ProfileInstaller` skips it
+  when the asset is absent. Re-enabling it requires a cross-platform reproducibility check.
 
 Verify a published APK against a clean rebuild before announcing the release:
 

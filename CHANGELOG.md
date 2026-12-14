@@ -3,6 +3,19 @@
 All notable changes to CarStalker are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses semantic versioning.
 
+## [0.6.2] - 2026-12-13
+
+Version code 111. Makes the release APK identical on every build platform, so F-Droid can
+distribute the developer-signed build.
+
+### Changed
+
+- **Release builds skip AGP's baseline-profile compiler.** The merged profile was written with a
+  platform-dependent entry order, so a Linux build never matched a macOS build even though the
+  DEX and resources were identical. The profile is a startup optimization only, and
+  `ProfileInstaller` skips installation when the asset is absent. Without it, `fdroid build` in
+  the official Debian buildserver reproduces the published APK exactly.
+
 ## [0.6.1] - 2026-12-12
 
 Version code 110. A packaging release with no behaviour changes: reproducible builds for F-Droid

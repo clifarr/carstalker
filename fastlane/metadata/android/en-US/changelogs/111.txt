@@ -1,0 +1,1 @@
+Makes the release APK identical on every build platform by skipping the baseline-profile compiler, whose output order depends on the platform. This lets F-Droid verify and distribute the developer-signed APK, so updates keep settings and recordings. No other behaviour changes.

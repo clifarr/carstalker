@@ -22,8 +22,8 @@ android {
         targetSdk = 36
         // versionCode is a monotonic release counter, not derived from the semantic version:
         // 0.5.1 was 108 and 0.6.0 is 109. It must only ever increase.
-        versionCode = 110
-        versionName = "0.6.1"
+        versionCode = 111
+        versionName = "0.6.2"
         buildConfigField("String", "RELEASE_CHANNEL", "\"beta\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -76,6 +76,14 @@ android {
             "META-INF/DEPENDENCIES",
         )
     }
+}
+
+// AGP compiles the merged baseline profile with a platform-dependent entry order, so the same
+// source produces different bytes on macOS and Linux. F-Droid's reproducible-build verification
+// compares the whole APK, so release builds skip the profile compiler. The profile is a startup
+// optimization only; ProfileInstaller already skips installation when the asset is absent.
+tasks.matching { it.name == "compileReleaseArtProfile" }.configureEach {
+    enabled = false
 }
 
 dependencies {
