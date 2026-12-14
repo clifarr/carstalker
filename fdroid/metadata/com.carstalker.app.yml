@@ -14,9 +14,9 @@ Repo: https://github.com/clifarr/carstalker.git
 Binaries: https://github.com/clifarr/carstalker/releases/download/v%v/carstalker-v%v.apk
 
 Builds:
-  - versionName: 0.6.2
-    versionCode: 111
-    commit: 6db8136c0ea69bb8442d712bbacc156a146b7d54
+  - versionName: 0.6.3
+    versionCode: 112
+    commit: cdf546f89ee302e2f8cdd9e92b6b4d9fda03aa64
     gradle:
       - yes
     output: app/build/outputs/apk/release/app-release-unsigned.apk
@@ -25,5 +25,5 @@ AllowedAPKSigningKeys: 52b79a796af078342835368fc5ceda84bec2e2234e90bc3f406651eda
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.6.2
-CurrentVersionCode: 111
+CurrentVersion: 0.6.3
+CurrentVersionCode: 112
