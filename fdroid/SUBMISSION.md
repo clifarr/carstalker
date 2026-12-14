@@ -36,7 +36,7 @@ reports. A demo mode lets reviewers explore the whole app without a vehicle or a
 
 - Source: https://github.com/clifarr/carstalker
 - Licence: MIT (app and dependencies; see THIRD_PARTY_NOTICES.md)
-- Version: 0.6.1 (versionCode 110), commit 8529e3deac7aa7ffad7bb7e7594906683fbbeed0
+- Version: 0.6.2 (versionCode 111), commit 6db8136c0ea69bb8442d712bbacc156a146b7d54
 - No account, ads, analytics, telemetry or proprietary service. The INTERNET permission is used
   only to reach a Wi-Fi adapter on the local network.
 - Dependencies are AndroidX/Kotlin (Apache-2.0) and usb-serial-for-android (MIT, JitPack tag
@@ -44,9 +44,9 @@ reports. A demo mode lets reviewers explore the whole app without a vehicle or a
 - The recipe builds from the full source SHA with the project's Gradle 8.11.1 wrapper, no subdir
   (the Gradle root is the repo root) and an explicit output path for the app module.
 - `Binaries` and `AllowedAPKSigningKeys` enable developer-signed reproducible builds. The published
-  APK (SHA-256 b3e2fd3586f74f83c41682a8c5f8fae1a049515c65004e1fa39afb8c416fc1a5) was verified
-  against an independent clean rebuild with apksigcopier. Cross-platform verification on the
-  F-Droid buildserver is the remaining check.
+  APK (SHA-256 71c5aafe6618c8ce036cf431581e3424983a98294f6579ddf7d5553cc5393ccb) was rebuilt
+  in the official F-Droid buildserver and verified against the release asset; the allowed signer
+  was confirmed.
 - Fastlane metadata (title, descriptions, icon, screenshots, changelog 110) is in the build commit
   and imported by fdroid update.
 - Relevant permissions: Bluetooth (Classic/BLE), legacy location for BLE scanning on Android 8-11
@@ -80,7 +80,7 @@ fdroid checkupdates --allow-dirty com.carstalker.app
 fdroid scanner com.carstalker.app
 
 # 3. Build in the supported environment (Linux or the buildserver container).
-fdroid build com.carstalker.app:110
+fdroid build com.carstalker.app:111
 
 # 4. Commit and push, then open the merge request with the title and body above.
 git add metadata/com.carstalker.app.yml
@@ -91,8 +91,7 @@ git push -o merge_request.create -o merge_request.title="New App: CarStalker (co
 
 `fdroid build` on macOS is not a supported environment; use a Linux machine or the official
 buildserver. The recipe was linted, scanned and update-checked locally (see
-[VERIFICATION.md](VERIFICATION.md)); the `fdroid build` result must be recorded before opening the
-MR.
+[VERIFICATION.md](VERIFICATION.md)); the `fdroid build` result was recorded on the official buildserver (see VERIFICATION.md).
 
 ## Signing and migration
 
@@ -104,8 +103,8 @@ The recipe uses the developer key:
 If F-Droid's rebuild matches the published APK, F-Droid distributes the developer-signed APK and
 users can move between GitHub/Obtainium and F-Droid without uninstalling. If a release is not
 reproducible, remove the `Binaries` entry for that build; F-Droid then signs it with its own key
-and switching channels requires an uninstall. The 0.6.0 APK was not reproducible and is not the
-submission target; 0.6.1 is.
+and switching channels requires an uninstall. The 0.6.0 and 0.6.1 APKs were not reproducible and are not the
+submission target; 0.6.2 is.
 
 ## After acceptance
 

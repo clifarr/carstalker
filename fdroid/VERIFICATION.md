@@ -1,26 +1,24 @@
 # F-Droid verification report
 
-CarStalker `com.carstalker.app` — prepared 2026-12-12. This report records what was executed
-locally and what remains for F-Droid's own review. Statuses are PASS, FAIL, BLOCKED or NOT RUN;
-nothing is claimed as verified without the command output behind it.
+CarStalker `com.carstalker.app` — prepared 2026-12-12, updated 2026-12-14. This report records what
+was executed and what remains for F-Droid's own review. Statuses are PASS, FAIL, BLOCKED or
+NOT RUN; nothing is claimed as verified without the command output behind it.
 
 ## Release under review
 
 | Field | Value |
 | --- | --- |
-| Version | 0.6.1 |
-| versionCode | 110 |
-| Source commit | `8529e3deac7aa7ffad7bb7e7594906683fbbeed0` |
-| Tag / release commit | `v0.6.1` = `bc03532a5b1b675165819c88311a0d694cedc5aa` |
-| Release APK | `carstalker-v0.6.1.apk` |
-| APK SHA-256 | `b3e2fd3586f74f83c41682a8c5f8fae1a049515c65004e1fa39afb8c416fc1a5` |
-| AAB SHA-256 | `5d78d33c6a143d6ea950c6aebca2b49466f65fe6634219d28567a3d51ddc47f8` |
+| Version | 0.6.2 |
+| versionCode | 111 |
+| Source commit | `6db8136c0ea69bb8442d712bbacc156a146b7d54` |
+| Tag / release commit | `v0.6.2` = `0c0669b7dc0c06b74155ac4fcfc31b034bc3c0cb` |
+| Release APK | `carstalker-v0.6.2.apk` |
+| APK SHA-256 | `71c5aafe6618c8ce036cf431581e3424983a98294f6579ddf7d5553cc5393ccb` |
+| AAB SHA-256 | `39a5b4a9138d7b3cfa56a8cefd15da589f54488f0bd81fe322e709cd1ae3bf8d` |
 | Signing certificate SHA-256 | `52b79a796af078342835368fc5ceda84bec2e2234e90bc3f406651eda681f47e` (`CN=CarStalker`) |
-| Release page | https://github.com/clifarr/carstalker/releases/tag/v0.6.1 |
+| Release page | https://github.com/clifarr/carstalker/releases/tag/v0.6.2 |
 
 The tag commit differs from the source commit only in `fdroid/` metadata, which is not compiled.
-`apksigcopier compare` confirmed the tag build and the source-commit rebuild have identical APK
-payloads.
 
 ## Status summary
 
@@ -34,23 +32,22 @@ payloads.
 | Fastlane metadata | PASS | `fastlane/metadata/android/en-US/` imported by `fdroid update` into `localized.en-US`. |
 | Recipe lint | PASS | `fdroid lint com.carstalker.app` exits 0 with no findings. |
 | Source scanner | PASS | `fdroid scanner com.carstalker.app` reports no findings. |
-| Automatic update check | PASS | `fdroid checkupdates` parsed tags and proposed 0.6.0 from 0.5.1. |
+| Automatic update check | PASS | `fdroid checkupdates` parsed tags and proposed the next version. |
 | Clean release build | PASS | `clean :core:test :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease`. |
-| Instrumented tests | PASS | GitHub Actions `Android CI` (build + API 35 emulator) green on the 0.6.0 code and the 0.6.1 commits. |
-| Reproducible build (0.6.1) | PASS | Published APK verified against an independent clean rebuild with `apksigcopier`. |
-| Reproducible build (0.6.0) | FAIL | Published 0.6.0 APK was built incrementally and embeds VCS info; see below. Fixed in 0.6.1. |
-| `fdroid build` on the buildserver | See below | Local `fdroid build` is not supported on macOS; the official buildserver result is recorded separately. |
-| Public submission | NOT RUN | Requires the maintainer's GitLab account and an eligibility decision. |
+| Instrumented tests | PASS | GitHub Actions `Android CI` (build + API 35 emulator) green on the release commits. |
+| Reproducible build (0.6.2) | **PASS** | Official F-Droid buildserver build verified against the published APK. |
+| Reproducible build (0.6.1) | FAIL | Baseline profile was platform-dependent; fixed in 0.6.2. |
+| Reproducible build (0.6.0) | FAIL | Incremental build plus embedded VCS info; fixed in 0.6.1/0.6.2. |
+| Public submission | See SUBMISSION.md | Maintainer requested submission with early consideration. |
 
 ## Eligibility
 
-The repository was created on 2026-11-23 and has five published releases plus 0.6.1. F-Droid's
-inclusion policy requires at least three months of public active development unless the app has
-proven users, the author maintains other F-Droid apps, or it is event-specific. None of the
-exceptions is substantiated: the repository has one star and no issue history, and download counts
-do not prove distinct active users. The usual eligibility date is **2027-02-23**. The recipe and
-this report are ready before that date so the merge request can be opened when it passes, or the
-maintainer can ask for early consideration with the release history as evidence.
+The repository was created on 2026-11-23 and has six published releases. F-Droid's inclusion policy
+requires at least three months of public active development unless the app has proven users, the
+author maintains other F-Droid apps, or it is event-specific. None of the exceptions is
+substantiated: the repository has one star and no issue history, and download counts do not prove
+distinct active users. The usual eligibility date is **2027-02-23**. The maintainer chose to submit
+now and ask reviewers for early consideration with the release history as evidence.
 
 ## Build recipe
 
@@ -125,41 +122,54 @@ network dependency, tracking, advertising, paid feature or proprietary service.
 
 ## Reproducible builds
 
-Method: two clean checkouts of the source commit, `--no-build-cache clean :app:assembleRelease`,
-one with the release keystore and one without, in separate directories. Compare with
-`apksigcopier compare --unsigned <signed> <unsigned>`.
+Method: build the source commit with the release keystore and without it, in separate clean
+checkouts, using `--no-build-cache clean :app:assembleRelease`. Compare with
+`apksigcopier compare --unsigned <signed> <unsigned>`. Then run F-Droid's own verification in the
+official buildserver image (`registry.gitlab.com/fdroid/fdroidserver:buildserver`, Debian trixie,
+OpenJDK 21.0.13.1) with `fdroid build com.carstalker.app:111 --test`, which rebuilds the APK and
+compares it to the published `Binaries` asset.
 
-0.6.1 result:
+0.6.2 results:
 
+```text
+macOS signed APK (published)   71c5aafe6618c8ce036cf431581e3424983a98294f6579ddf7d5553cc5393ccb
+macOS unsigned rebuild         6492e4039f7b3055c27b7e584996cd0b2701c177b93b03f7f111781d22d8415d
+published vs clean rebuild     apksigcopier compare --unsigned: exit 0 (no output)
+
+buildserver unsigned build     6492e4039f7b3055c27b7e584996cd0b2701c177b93b03f7f111781d22d8415d
+fdroid build com.carstalker.app:111 --test:
+  Successfully built com.carstalker.app:111 from 6db8136c0ea69bb8442d712bbacc156a146b7d54
+  ...successfully verified
+  compared built binary to supplied reference binary successfully
+  supplied reference binary has allowed signer 52b79a796af078342835368fc5ceda84bec2e2234e90bc3f406651eda681f47e
+  success: com.carstalker.app
 ```
-signed APK     6f232f3820f16a5925e056083ea146650a77d91524c690079dbc9ee8b1276b5d
-unsigned APK   cac5aba6e17fb1a3c7e1b27356020bbce5da53e592252dd72a2dab287d078c5c
-apksigcopier compare --unsigned ... : exit 0 (no output)
-published APK  b3e2fd3586f74f83c41682a8c5f8fae1a049515c65004e1fa39afb8c416fc1a5
-published vs clean rebuild: exit 0 (no output)
-```
 
-0.6.0 failed: the published APK was produced by an incremental build and also contained
-`META-INF/version-control-info.textproto` (revision `6ae845a`, dirty tree), so its payload did not
-match a clean rebuild. Two fixes landed in 0.6.1: release builds set `vcsInfo.include = false`, and
-release APKs are built with `clean` and without the build cache. The 0.6.0 APK is immutable and was
-not replaced.
+The macOS and Debian builds are byte-for-byte identical, and F-Droid's verification accepts the
+published APK.
 
-Cross-platform note: the 0.6.1 verification above is macOS (Homebrew OpenJDK 21.0.12.1). F-Droid
-builds on Debian trixie with its own JDK 21. The recipe is set up for the buildserver's
-`gradlew-fdroid` and the same Gradle/AGP/Kotlin versions; the final cross-platform match is
-confirmed by F-Droid's own `Binaries` verification during review. If it fails there, drop the
-`Binaries` entry for that build and let F-Droid sign it.
+History of the fixes:
+
+- **0.6.0 failed** because the published APK came from an incremental build and embedded
+  `META-INF/version-control-info.textproto` with the revision and a dirty flag. 0.6.1 disabled
+  `vcsInfo` and required clean builds.
+- **0.6.1 failed cross-platform** because AGP's merged baseline profile
+  (`assets/dexopt/baseline.prof`/`.profm`) was written with a platform-dependent entry order; the
+  DEX and resources matched, but those two assets did not. 0.6.2 disables
+  `compileReleaseArtProfile` for release builds. The profile is a startup optimization only and
+  `ProfileInstaller` skips installation when the asset is absent.
+- The 0.6.0 and 0.6.1 assets are immutable and were not replaced.
 
 ## Commands and results
 
-All commands ran on 2026-12-12 with Android SDK 36 / build-tools 36.0.0, JDK 21.0.12.1, Gradle
-8.11.1, AGP 8.10.1, Kotlin 2.0.21, fdroidserver 2.4.6.
+All commands ran with Android SDK 36 / build-tools 36.0.0, Gradle 8.11.1, AGP 8.10.1, Kotlin 2.0.21.
+Local builds used Homebrew OpenJDK 21.0.12.1; the buildserver used Debian OpenJDK 21.0.13.1.
+fdroidserver 2.4.6 locally and fdroidserver from git (`4fec67d`) in the buildserver.
 
 ```text
 ./gradlew --no-daemon --no-build-cache clean \
   :core:test :app:testReleaseUnitTest :app:lintRelease :app:assembleRelease
-  -> BUILD SUCCESSFUL (unit tests, release lint, signed release APK)
+  -> BUILD SUCCESSFUL (100 unit tests, release lint, signed release APK)
 
 fdroid lint com.carstalker.app
   -> exit 0, no findings
@@ -168,24 +178,27 @@ fdroid scanner com.carstalker.app
   -> exit 0, no findings
 
 fdroid checkupdates --allow-dirty com.carstalker.app
-  -> parses tags; with CurrentVersionCode 108 it updated to 0.6.0 (109)
+  -> parses tags; with an older CurrentVersionCode it proposed the newer release
 
 fdroid update (test repo with the 0.6.1 APK and the source checkout)
   -> localized.en-US description, icon and 8 phone screenshots imported from Fastlane
+
+fdroid build com.carstalker.app:111 --test (official buildserver image)
+  -> build succeeded, Binaries verification succeeded, allowed signer confirmed
 ```
 
 CI: GitHub Actions `Android CI` runs unit tests, release lint, debug APK, unsigned AAB and the
-instrumented smoke tests on an API 35 emulator. The runs for `8529e3d` and `bc03532` are green.
+instrumented smoke tests on an API 35 emulator. The release commits are green.
 
-Demo smoke test: the 0.6.0 build was installed on a Pixel 9a (Android 17) and an API 35 emulator;
-demo mode, dashboards, trouble codes, recordings and the F-Droid-relevant flows were exercised. The
-0.6.1 change is packaging-only, and the 0.6.1 APK installs and launches on the same device.
+Demo smoke test: builds were installed on a Pixel 9a (Android 17) and an API 35 emulator; demo
+mode, dashboards, trouble codes, recordings and the F-Droid-relevant flows were exercised. The
+0.6.2 change is packaging-only.
 
-Hardware tests not performed for this report: a real ELM327 adapter session on 0.6.1 (the code is
-identical to 0.6.0, which was tested with a TCP ELM327 simulator and the demo transport).
+Hardware tests not performed for this report: a real ELM327 adapter session on 0.6.2 (the
+functional code is unchanged from 0.6.0, which was tested with a TCP ELM327 simulator and the demo
+transport).
 
 ## Open items for F-Droid review
 
-1. Eligibility date 2027-02-23 (or an accepted exception).
-2. Cross-platform `Binaries` verification on the F-Droid buildserver.
-3. Merge-request review of the metadata and this report.
+1. Eligibility date 2027-02-23, or acceptance of the early-consideration request.
+2. Merge-request review of the metadata and this report.
